@@ -5,14 +5,16 @@ from pathlib import Path
 import json
 from math import radians,cos,sin,pi
 import numpy as np
+from train_quad import NAMES
 PATTERNS=json.loads((Path(__file__).resolve().parents[1]/'dataset_tools/led_templates.json').read_text())
 PITCH=.006
-def led_points(cid):
-    if cid not in (8,9,10,11):raise ValueError(cid)
+def led_points(cid,pitch=PITCH):
+    if cid not in range(len(NAMES)):raise ValueError(cid)
+    glyph=NAMES[cid].split('_')[1]
     pts=list(PATTERNS['border_xy'])
-    for y,row in enumerate(PATTERNS['glyph_rows']['outpost' if cid%2 else 'base']):
+    for y,row in enumerate(PATTERNS['glyph_rows'][glyph]):
         pts.extend((x,y) for x,led in enumerate(row) if led=='1')
-    return (np.float64(pts)-[8.5,7.5])*[PITCH,-PITCH]
+    return (np.float64(pts)-[8.5,7.5])*[pitch,-pitch]
 def panels(cid):
     if cid%2:
         return [(0.,.275,1.164,radians(-15)),(2*pi/3,.275,1.266,radians(-15)),(4*pi/3,.275,1.368,radians(15))]
@@ -26,8 +28,8 @@ def axes(p):
 def transform(p,v):
     A,T=axes(p)
     return np.asarray(v)@A+T
-def plate_corners(p):
-    return transform(p,np.array([[-8.5,7.5,0],[8.5,7.5,0],[8.5,-7.5,0],[-8.5,-7.5,0]])*PITCH)
+def plate_corners(p,pitch=PITCH):
+    return transform(p,np.array([[-8.5,7.5,0],[8.5,7.5,0],[8.5,-7.5,0],[-8.5,-7.5,0]])*pitch)
 def camera_basis(eye,look,roll):
     up=np.array([0.,0.,1.])
     z=eye-look;z/=np.linalg.norm(z)

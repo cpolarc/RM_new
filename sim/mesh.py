@@ -4,7 +4,7 @@ Exterior bodies, brackets, small hardware and open covers are approximate.
 """
 import numpy as np
 from math import sin,cos,pi,radians
-from .geometry import panels,axes,led_points
+from .geometry import panels,axes,led_points,PITCH
 
 def rim(w,h,c):
     x=w/2;y=h/2
@@ -54,15 +54,16 @@ class Mesh:
         b=self.loop(circle(.00165,12),0,(x,y))
         c=self.loop(circle(.00103,12),.00002,(x,y))
         self.bridge(a,b,'aura');self.bridge(b,c,'diode');self.face(c,'core')
-    def module(self,cid,p):
+    def module(self,cid,p,pitch=PITCH):
         self.frame(p)
         self.block(0,0,-.045,.122,.113,.035,'carrier',.013,.004)
         self.block(0,0,-.022,.141,.126,.036,'graphite',.012,.005)
         self.block(0,0,-.010,.137,.123,.017,'rim',.011,.003)
         a=self.loop(rim(.134,.121,.009),-.00165)
         b=self.loop(rim(.130,.117,.009),.0042)
-        c=self.loop(rim(.119,.106,.009),.0042)
-        d=self.loop(rim(.113,.101,.008),-.0010)
+        # Allow the 2027 simulator to vary pitch, keeping the old dataset geometry intact.
+        c=self.loop(rim(max(.119,17*pitch+.014),max(.106,15*pitch+.014),.009),.0042)
+        d=self.loop(rim(max(.113,17*pitch+.010),max(.101,15*pitch+.010),.008),-.0010)
         self.bridge(a,b,'graphite');self.bridge(b,c,'bezel');self.bridge(c,d,'rim')
         self.face(d,'glass')
         for x in (-.041,.041):
@@ -70,7 +71,7 @@ class Mesh:
             self.bolt(x,.067,-.008)
         for x in (-.060,.060):
             for y in (-.051,.051):self.bolt(x,y,.0042,.0018)
-        for x,y in led_points(cid):self.diode(x,y)
+        for x,y in led_points(cid,pitch):self.diode(x,y)
     def base(self):
         self.frame()
         self.drum(.908,.866,-.17,0,'stone',6)
@@ -114,7 +115,7 @@ class Mesh:
             for i in range(6):
                 self.block(s*(.191+.038*i),0,.975,.022,.129,.046,'graphite',.005)
         self.top(1.072)
-    def outpost(self):
+    def outpost(self,supports=True):
         self.frame()
         self.drum(.355,.354,0,.137,'stone',8,pi/8)
         self.drum(.352,.349,.137,.15,'metal',8,pi/8)
@@ -142,12 +143,14 @@ class Mesh:
             for s in (-1,1):
                 self.block(.038*s,0,.009,.008,.51,.01,'rim',.002)
                 self.bolt(.034*s,.230,.016)
+        if supports:self.outpost_mounts()
+        self.top(1.525)
+    def outpost_mounts(self):
         for a,r,z,t in panels(9):
             self.frame((a,.17,z,0))
             self.block(0,0,-.005,.112,.032,.116,'metal')
             self.block(0,0,.031,.084,.05,.064,'graphite')
             self.block(0,-.009,-.018,.105,.118,.026,'carrier')
-        self.top(1.525)
     def top(self,z):
         self.frame((0.,0.,z,0))
         self.block(0,0,0,.21,.18,.154,'graphite',.026,.008)

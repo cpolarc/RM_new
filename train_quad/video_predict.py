@@ -77,11 +77,19 @@ def log_frame(image,rows,section,distance,elapsed,split='val'):
 def run(a):
     cv.setNumThreads(1)
     model=Detector(a.model,threads=4)
+    record(a,lambda image:dict(predictions=model(image)),
+           lambda image,row,*args:log_frame(image,row['predictions'],*args))
+
+def record(a,infer,annotate):
+    """Record original frames and the exact per-frame data passed to the annotator."""
     sources=recordings(a.data,a.videos,a.split)
     if a.out.exists():raise FileExistsError(a.out)
     a.out.parent.mkdir(parents=True,exist_ok=True)
     log=a.out.with_suffix('.jsonl')
     if log.exists():raise FileExistsError(log)
+    for section in range(1,len(sources[:a.limit])+1):
+        check=a.out.parent/f'check_{section:02d}.jpg'
+        if check.exists():raise FileExistsError(check)
     writer=cv.VideoWriter(str(a.out),cv.CAP_AVFOUNDATION,cv.VideoWriter_fourcc(*'avc1'),a.fps,(1920,1080),True)
     if not writer.isOpened():raise RuntimeError('AVFoundation H.264 output unavailable')
     print('recorder',writer.getBackendName(),flush=True)
@@ -101,14 +109,16 @@ def run(a):
                         ok,frame=cap.retrieve()
                         if not ok or abs(last-sec)>.040:raise RuntimeError(f'bad timestamp {last} expected {sec}')
                         image=cv.resize(frame,(1920,1080),interpolation=cv.INTER_AREA)
-                        rows=model(image)
-                        result=log_frame(image,rows,section,source['id'][0],last,a.split)
+                        row=infer(image)
+                        result=annotate(image,row,section,source['id'][0],last,a.split)
                         writer.write(result)
                         if n%round(a.fps*a.seconds)==0:
-                            cv.imwrite(str(a.out.parent/f'check_{section:02d}.jpg'),result,[cv.IMWRITE_JPEG_QUALITY,93])
+                            check=a.out.parent/f'check_{section:02d}.jpg'
+                            if not cv.imwrite(str(check),result,[cv.IMWRITE_JPEG_QUALITY,93]):
+                                raise OSError(f'could not write {check}')
                         print(json.dumps(dict(time_s=n/a.fps,source=source['id'],source_s=last,
-                                              predictions=rows),allow_nan=False),file=f)
-                        n+=1;hits.append(len(rows))
+                                              **row),allow_nan=False),file=f)
+                        n+=1;hits.append(len(row['predictions']))
                 finally:cap.release()
                 print(section,source['id'],'frames',n,'panels',sum(hits),'empty',hits.count(0),'sec',round(time.monotonic()-t,1),flush=True)
     finally:writer.release()
