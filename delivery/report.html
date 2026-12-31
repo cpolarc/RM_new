@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RoboMaster 2027 · 四角检测实测</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#152d32;--quiet:#5c6d72;--primary:#006957;--line:#dae3e0;--paper:#fff;--soft:#e5f4ee;--bg:#f1f5f4}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main,header>div{max-width:1190px;padding:0 28px;margin:auto}
+header{background:#10282d;color:white;padding:27px 0 31px}
+header>div{display:flex;justify-content:space-between;align-items:center;gap:20px}
+header .small{letter-spacing:2.5px;font-size:12px;color:#99e4c6;font-weight:650}
+h1{margin:6px 0 3px;font-size:32px;letter-spacing:.4px}
+h2{font-size:20px;margin:0 0 6px}
+p{margin:4px 0 8px}
+header p{color:#c4d5d5;margin:0;font-size:14px}
+header .mono{font-size:13px;color:#def6e9;max-width:310px;text-align:right}
+.mono,code{font-family:ui-monospace,"SFMono-Regular",monospace;overflow-wrap:anywhere}
+.cards,.summary{display:grid;gap:16px;margin:20px 0}
+.summary{grid-template-columns:1fr 1fr}
+.cards{grid-template-columns:minmax(0,1.28fr) minmax(0,1fr)}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:20px;min-width:0}
+.subtle,small{font-size:13px;color:var(--quiet)}
+.badge{font-size:12px;font-weight:550;color:var(--primary);background:var(--soft);display:inline-block;padding:2px 9px;border-radius:4px;margin-left:9px}
+h2 span{vertical-align:middle}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.metrics span{display:block;font-size:13px;color:var(--quiet)}
+.metrics b{font-size:clamp(22px,2.1vw,30px);line-height:1.4;letter-spacing:-.6px}
+.metrics em{font-style:normal;font-size:15px;margin-left:3px;font-weight:500}
+.table{overflow-x:auto}
+table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:13px}
+th,td{padding:8px 7px;border-bottom:1px solid #e6edeb;text-align:right}
+th{font-size:12px;color:var(--quiet);font-weight:550}
+th:first-child,td:first-child{text-align:left}
+tr[data-class]{cursor:pointer}
+tr[data-class]:hover{background:#f1f5f4}
+tr.selected, tr.selected:hover{background:var(--soft)}
+#classes tr:nth-child(9) td{border-top:2px solid #b9ceca}
+#classes button{border:0;background:none;text-align:left;font-weight:600;padding:0}
+.red{color:#b13938}
+.blue{color:#255db0}
+button{font:inherit;color:inherit;border-radius:6px;border:1px solid var(--line);background:white;cursor:pointer;padding:5px 11px}
+button:focus-visible{outline:2px solid #10846c}
+button[aria-pressed="true"]{color:white;border-color:var(--primary);background:var(--primary)}
+.line{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:7px}
+#cases{display:flex;flex-wrap:wrap;gap:6px;padding:9px 0 12px;font-size:13px}
+#viewer{padding:16px 19px}
+#viewer h2{margin:0}
+#stage{background:#11191d;border-radius:8px;display:flex;align-items:center;justify-content:center;min-height:160px}
+canvas{max-width:100%;width:394px;display:block}
+.controls{font-size:13px;display:flex;gap:13px;align-items:center;flex-wrap:wrap;margin:10px 0}
+label{cursor:pointer}
+input{accent-color:var(--primary);vertical-align:middle}
+.dot{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px}
+#sampleinfo{font-size:13px}
+#sampleinfo strong{font-size:15px}
+.extra{margin-bottom:20px}
+.columns{display:grid;grid-template-columns:1fr 1fr;gap:24px;font-size:14px}
+.block{margin-top:12px}
+.note{border-left:3px solid #0d8068;padding:0 0 0 13px;font-size:14px;margin-top:18px}
+footer{font-size:12px;color:var(--quiet);padding:2px 0 36px;overflow-wrap:anywhere}
+#compare tr.chosen{font-weight:650;background:var(--soft)}
+.hidden{display:none}
+details summary{cursor:pointer;font-weight:600}
+#screen video{width:100%;display:block;max-height:65vh;background:#101e23;border-radius:8px}
+#screen a{color:var(--primary);text-underline-offset:3px}
+#seek{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0;font-size:13px}
+#seek button{line-height:1.5}
+#screen summary{font-size:17px}
+summary{margin-bottom:6px}
+@media(max-width:960px){.cards{grid-template-columns:1fr}.metrics b{font-size:21px}.summary{gap:9px}.panel{padding:14px}main,header>div{padding:0 15px}header .mono{display:none}h1{font-size:26px}}
+@media(max-width:730px){.summary,.columns{grid-template-columns:1fr}.columns{gap:5px}.metrics b{font-size:23px}.metrics{gap:3px}.panel{padding:13px}header{padding:19px 0}main,header>div{padding:0 10px}#viewer{padding:13px}th,td{padding:8px 5px}h1{font-size:24px}h2{font-size:18px}.metrics span{font-size:12px}#classes th:first-child,#classes td:first-child{position:sticky;left:0;background:var(--paper)}#classes .selected td:first-child{background:var(--soft)}}
+</style>
+</head>
+<body>
+<header><div><div><div class="small">ROBOMASTER &nbsp; / &nbsp; 2027 &nbsp; + &nbsp; YOLO11</div>
+<h1 id="title">装甲板四角检测</h1><p id="subtitle"></p></div><div class="mono" id="model"></div></div></header>
+<main>
+<section id="hero" class="summary"></section>
+<details id="screen" class="panel extra hidden">
+<summary>实拍录像与错类帧 <span id="duration" class="badge"></span></summary>
+<div class="line"><span class="subtle" id="counts"></span><a id="mp4">直接打开 MP4</a></div>
+<div id="seek"></div>
+<video controls playsinline preload="none" id="record"></video>
+<p class="subtle block" id="mark">可点上方时间停在错类帧。绿色标出模型预测，黄色为左上角。逐帧只核对录像对应的阵营和号码，不能据此判断同帧所有装甲是否检全。</p>
+</details>
+<div class="cards">
+<section class="panel"><h2>12 类表现</h2><p class="subtle">点击类别查看原图局部。角点误差单位为原图像素。</p>
+<div class="table"><table id="classes"><thead><tr><th>类别</th><th>检对 / 标注</th><th>多报</th><th>漏检</th><th>AP50</th><th>AP50–95</th><th>平均</th><th>P95</th></tr></thead><tbody></tbody></table></div>
+<p class="subtle block">类别正确且四边形 IoU ≥ 0.50 才计为检对。错类同时计入预测类多报和标注类漏检。</p>
+<p class="note" id="diagnostic"></p>
+</section>
+<section id="viewer" class="panel">
+<div class="line"><h2 id="sampletitle"></h2><span class="subtle mono" id="id"></span></div>
+<div id="cases"></div>
+<div id="stage"><canvas id="crop" width="860" height="860" aria-label="模型预测和参考标注叠加检查"></canvas></div>
+<div class="controls">
+<label><input id="pred" type="checkbox" checked> <span class="dot" style="background:#28ca92"></span>预测</label>
+<label><input id="truth" type="checkbox" checked> <span class="dot" style="background:#df9c00"></span>参考标注</label>
+<span class="subtle">圆点为左上角</span>
+</div>
+<div id="sampleinfo" aria-live="polite"></div>
+</section></div>
+<section class="panel extra" id="speed"><h2>单帧耗时</h2><p class="subtle" id="protocol"></p>
+<div class="table"><table><thead><tr><th>执行方式</th><th>中位数</th><th>P95</th><th>P99</th><th>计时帧数</th></tr></thead><tbody id="latencies"></tbody></table></div>
+<p class="subtle block">整帧计时从内存中的 1920 × 1080 BGR 图像到可读取的四角与类别，含数据传输和结果过滤。单独列出的 GPU 图执行只计设备内计算。均排除磁盘访问、解码、初始化和显示。</p></section>
+<section class="panel extra hidden" id="experiment"><h2>模型选型</h2><p id="decision"></p>
+<div class="table"><table><thead><tr><th>骨干与尺度</th><th>训练轮次</th><th>推理宽度</th><th>实拍 mAP50–95</th><th>角点均值</th><th>弱光 F1</th><th>拖影 F1</th><th>单帧 P50</th></tr></thead><tbody id="compare"></tbody></table></div>
+<p class="subtle block">此表只使用验证集和同一字形校准头，耗时来自 CUDA Graph。每组每个宽度展示验证得分更高的检查点，入选项展示实际选用的检查点。完整 30 组结果见 evidence/all_combinations.json。弱光与拖影为数字扰动，每类固定抽取 24 张验证图后分别降低亮度到原值的 42% 和施加 9 像素水平模糊。表中仅统计实拍部分。</p>
+<details><summary>查看三种骨干单独检测的对照</summary>
+<div class="table"><table><thead><tr><th>骨干</th><th>参数量</th><th>保存轮次</th><th>实拍 mAP50–95</th><th>仿真 mAP50–95</th><th>角点均值</th><th>整帧 P50</th></tr></thead><tbody id="raw"></tbody></table></div>
+<p class="subtle block">均以 960 宽训练 54 轮，使用各自验证得分最高的检查点。该对照使用独立四角检测头，未加入字形校准。整帧耗时包含各自后处理。</p></details>
+</section>
+<section class="panel extra"><h2>如何看待这些数字</h2>
+<div class="columns"><div><p>同一条实拍录像只进入一个数据划分。多个片段仍有相似场景，不能代表其他场馆与相机。资料里没有完整的纯背景测试集，实战误报率尚待测量。</p>
+<p>实拍标注经过 DINOv3 辅助预标注、灯带拟合与 AI 复核，未逐板人工验收。基地和前哨站只使用 Blender 仿真，真实塔体表现尚未验证。</p></div>
+<div><p>四点按左上、右上、右下、左下依次对应四条灯带中心线延长交点。平均值和 P95 仅统计已检对装甲板的各角点欧氏距离，反映模型与当前参考标注的一致程度。</p>
+<p>AP 按 101 点插值统计。mAP50–95 对四边形 IoU 从 0.50 至 0.95 每隔 0.05 取值再求平均。预览按每板四点平均误差挑选中位和最大样本，每类另列最多 8 个异常。</p></div></div>
+</section>
+<footer class="mono" id="hash"></footer>
+</main>
+<script>
+const data=__REPORT_DATA__;
+const $=s=>document.querySelector(s), fmt=(x,n=2)=>Number.isFinite(x)?x.toFixed(n):'—', pct=x=>Number.isFinite(x)?fmt(100*x)+'%':'—', count=x=>x.toLocaleString('zh-CN');
+const info=data.info, model=info.model, threshold=model.threshold, split=info.split==='test'?'独立测试':'验证';
+if(data.video){
+ const v=data.video,player=$('#record');
+ $('#screen').classList.remove('hidden');
+ $('#duration').textContent=v.seconds+' 秒 · '+count(v.frames)+' 帧';
+ $('#counts').textContent='未报出录像预期类别 '+v.missing+' 帧，额外报出其他类别 '+v.other+' 帧。';
+ player.src=v.file;$('#mp4').href=v.file;
+ player.onerror=()=>$('#mark').textContent='请完整解压模型包，并保留报告旁的 demo 目录。也可以用本地播放器打开 MP4。';
+ let target=null;
+ player.onloadedmetadata=()=>{if(target!==null)player.currentTime=target};
+ for(const event of v.events){
+  const btn=document.createElement('button');
+  btn.textContent=fmt(event.frame/v.fps)+' 秒 · '+data.cn[event.expected]+' 片段报出'+data.cn[event.pred]+' '+fmt(event.score*100,1)+'%';
+  btn.dataset.frame=event.frame;
+  btn.onclick=()=>{
+   for(const n of document.querySelectorAll('#seek button'))n.setAttribute('aria-pressed',n===btn);
+   player.pause();target=(event.frame+.35)/v.fps;
+   if(player.readyState)player.currentTime=target;else player.load();
+  };
+  $('#seek').append(btn);
+ }
+}
+$('#title').textContent='装甲板四角检测 · '+split;
+$('#subtitle').textContent=count(info.images)+' 张图像 · '+count(data.scores.all.overall.gt)+' 块装甲板 · 12 类 · 置信度阈值 '+fmt(threshold);
+$('#model').textContent=info.metadata.variant+' / '+model.detector_width+' px / ONNX '+data.backend.toUpperCase();
+for(const [k,title,note] of [['real','实拍 8 类','红蓝双方 1、3、4、7 号'],['blender','仿真 4 类','基地和前哨站']]){
+ const g=data.scores[k], m=g.overall;
+ $('#hero').insertAdjacentHTML('beforeend','<div class="panel"><div class="line"><h2>'+title+'<span class="badge">'+count(g.images)+' 张</span></h2><span class="subtle">'+note+'</span></div><div class="metrics"><div><span>检对 / 标注</span><b>'+count(m.tp)+'<em>/ '+count(m.gt)+'</em></b></div><div><span>mAP50–95</span><b>'+pct(m.map50_95)+'</b></div><div><span>平均角点误差</span><b>'+fmt(m.mean_px,3)+'<em>px</em></b></div></div><p class="subtle block">精确率 '+pct(m.precision)+'　召回率 '+pct(m.recall)+'　P95 '+fmt(m.p95_px,3)+' px</p></div>');
+}
+const by=data.scores.all.by_class, diag=data.diag;
+$('#diagnostic').textContent='忽略类别时匹配 '+count(diag.tp)+' 块。按位置配对后，错类 '+data.confused+' 块，未配对预测 '+diag.fp+' 块，未检出 '+diag.fn+' 块。';
+let selected=0,index=0,img=null,seq=0;
+for(let i=0;i<12;i++){
+ const r=by[data.names[i]], tr=document.createElement('tr');
+ tr.dataset.class=i;
+ tr.innerHTML='<td><button class="'+([0,1,2,3,8,9].includes(i)?'red':'blue')+'">'+data.cn[i]+'</button></td><td>'+r.tp+' / '+r.gt+'</td><td>'+r.fp+'</td><td>'+r.fn+'</td><td>'+pct(r.ap50)+'</td><td>'+pct(r.map50_95)+'</td><td>'+fmt(r.mean_px)+'</td><td>'+fmt(r.p95_px)+'</td>';
+ tr.onclick=()=>{choose(i);if(innerWidth<=960)$('#viewer').scrollIntoView({block:'start'})};
+ $('#classes tbody').append(tr);
+}
+function choose(i){
+ selected=i;
+ document.querySelectorAll('tr[data-class]').forEach(t=>t.classList.toggle('selected',Number(t.dataset.class)===i));
+ $('#sampletitle').textContent=data.cn[i]+' · '+(i<8?'实拍':'仿真');
+ $('#cases').replaceChildren();
+ const rows=data.examples[i];
+ rows.forEach((v,j)=>{
+   const btn=document.createElement('button');btn.textContent=v.kind+(rows.filter(y=>y.kind===v.kind).length>1?' '+(j+1):'');btn.onclick=()=>loadSample(j);$('#cases').append(btn);
+ });
+ loadSample(0);
+}
+function loadSample(j){
+ index=j;const v=data.examples[selected][index],ticket=++seq;
+ document.querySelectorAll('#cases button').forEach((b,i)=>b.setAttribute('aria-pressed',i===j));
+ $('#id').textContent='rm27_'+String(v.id).padStart(5,'0');
+ const name=i=>i===null?'无':data.cn[i];
+ $('#sampleinfo').innerHTML='<strong>预测 '+name(v.pred)+'</strong>　'+pct(v.score)+'　参考 '+name(v.truth)+'<br>四边形 IoU '+fmt(v.iou,3)+'　四角均值 '+fmt(v.error,3)+' px';
+ $('#stage').dataset.ready='no';img=null;
+ const item=new Image();
+ item.onload=()=>{if(ticket!==seq)return;img=item;paint();$('#stage').dataset.ready='yes'};
+ item.src=v.image;
+}
+function paint(){
+ if(!img)return;
+ const c=$('#crop'),ctx=c.getContext('2d'),s=c.width/img.naturalWidth,v=data.examples[selected][index];
+ ctx.drawImage(img,0,0,c.width,c.height);
+ function draw(q,color,dashed){
+  if(!q)return;
+  const xy=q.map(p=>p.map(a=>(a+.5)*s));
+  ctx.lineJoin='round';ctx.beginPath();xy.forEach((p,j)=>j?ctx.lineTo(...p):ctx.moveTo(...p));ctx.closePath();
+  ctx.setLineDash(dashed?[11,10]:[]);ctx.strokeStyle='#122321';ctx.lineWidth=dashed?6:8;ctx.stroke();
+  ctx.lineWidth=dashed?3.4:4;ctx.strokeStyle=color;ctx.stroke();ctx.setLineDash([]);
+  for(const [i,[x,y]] of xy.entries()){ctx.fillStyle=color;ctx.strokeStyle='#122321';ctx.lineWidth=2;ctx.beginPath();if(i===0)ctx.arc(x,y,dashed?6:11,0,2*Math.PI);else ctx.rect(x-(dashed?3:6),y-(dashed?3:6),dashed?6:12,dashed?6:12);ctx.fill();ctx.stroke()}
+ }
+ if($('#pred').checked)draw(v.q,'#49f0a6',false);
+ if($('#truth').checked)draw(v.gt_q,'#ffcf44',true);
+}
+for(const c of ['#pred','#truth'])$(c).onchange=paint;
+choose(Math.max(0,data.names.findIndex((n,i)=>data.examples[i].some(r=>['错类','漏检','多报'].includes(r.kind)))));
+const trow=(id,cells,chosen=false)=>$(id).insertAdjacentHTML('beforeend','<tr class="'+(chosen?'chosen':'')+'">'+cells.map(s=>'<td>'+s+'</td>').join('')+'</tr>');
+if(!Object.keys(data.latency).length)$('#speed').hidden=true;
+else {
+ $('#protocol').textContent=(info.gpu||'CPU')+' · 每次 1 张 · 48 张轮换 · 预热 60 帧';
+ for(const [k,v] of Object.entries(data.latency)){
+  const row=(title,m)=>trow('#latencies',[title,fmt(m.p50,3)+' ms',fmt(m.p95,3)+' ms',fmt(m.p99,3)+' ms',v.n]);
+  row(k==='graph'?'CUDA Graph / FP16 整帧':'ONNX Runtime / '+k.toUpperCase()+' 整帧',v.end_to_end_ms);
+  if(v.gpu_ms)row('CUDA Graph / 仅 GPU 图执行',v.gpu_ms);
+ }
+}
+const exp=data.experiment;
+if(exp.candidates){
+ $('#experiment').classList.remove('hidden');
+ $('#decision').textContent=exp.note;
+ for(const r of exp.candidates)trow('#compare',[r.name,r.epoch,r.width,pct(r.map),fmt(r.error,3)+' px',pct(r.dim),pct(r.blur),fmt(r.ms,3)+' ms'],r.id===exp.selected);
+ for(const r of exp.raw)trow('#raw',[r.name,count(r.params),r.epoch,pct(r.real),pct(r.sim),fmt(r.error,3)+' px',fmt(r.ms,3)+' ms']);
+}
+$('#hash').textContent='ONNX SHA-256　'+model.sha256+'　·　数据索引 SHA-256　'+info.dataset_index_sha256;
+</script>
+</body></html>

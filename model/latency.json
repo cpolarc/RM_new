@@ -1,0 +1,43 @@
+{
+  "cuda": {
+    "end_to_end_ms": {
+      "p50": 3.1011629999999997,
+      "p90": 3.1617655,
+      "p95": 4.7792717499999995,
+      "p99": 4.91812356,
+      "mean": 3.220810112
+    },
+    "n": 500,
+    "warmup": 60,
+    "images": 48,
+    "batch": 1,
+    "backend": "CUDAExecutionProvider",
+    "seconds_excluded": "disk, decoding, session setup, rendering",
+    "input": "1920x1080 uint8 BGR host image, returns scored corners on host"
+  },
+  "graph": {
+    "gpu_ms": {
+      "p50": 1.0414400100708008,
+      "p90": 1.0460480451583862,
+      "p95": 1.0471567511558533,
+      "p99": 1.049631953239441,
+      "mean": 1.0381548864841461
+    },
+    "end_to_end_ms": {
+      "p50": 1.6964295,
+      "p90": 1.7201533,
+      "p95": 1.72486175,
+      "p99": 1.73934035,
+      "mean": 1.696999676
+    },
+    "n": 500,
+    "warmup": 60,
+    "samples": 48,
+    "gpu": "NVIDIA RTX 6000D",
+    "batch": 1,
+    "threshold": 0.25,
+    "rotation": "same image sequence in both passes, device copies outside CUDA events",
+    "device_mode": "PyTorch CUDA graph, FP16 convolutions and linear, geometry FP32",
+    "input": "uint8 BGR 1920x1080, excludes read/decode, includes host to device and returning corners"
+  }
+}

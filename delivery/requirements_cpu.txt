@@ -1,0 +1,4 @@
+# CPU reference versions tested on macOS arm64 and Python 3.12
+numpy==2.6.0
+opencv-python-headless==5.1.0.95
+onnxruntime==1.32.0

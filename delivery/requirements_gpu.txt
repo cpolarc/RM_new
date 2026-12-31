@@ -1,0 +1,12 @@
+# Linux x86_64, Python 3.12, CUDA 12.8
+--extra-index-url https://download.pytorch.org/whl/cu128
+torch==2.8.0+cu128
+torchvision==0.23.0+cu128
+numpy==2.3.2
+opencv-python==4.11.0.86
+ultralytics==8.3.228
+ultralytics-thop==2.0.18
+onnx==1.23.2
+onnxruntime-gpu==1.26.0
+scipy==1.16.2
+polars==1.32.3

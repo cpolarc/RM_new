@@ -1,0 +1,43 @@
+{
+  "model": {
+    "sha256": "399681fa53f632e35be90351789bacff759c769efe963bc8d03382be36d246cc",
+    "threshold": 0.25,
+    "detector_width": 960
+  },
+  "metadata": {
+    "output": "[1,8,20] TLx TLy TRx TRy BRx BRy BLx BLy pixels, 12 class scores, NMS included",
+    "input": "uint8, OpenCV BGR, NHWC, [1,1080,1920,3]",
+    "alpha": "1.0",
+    "merge": "true",
+    "detector_width": "960",
+    "nms_iou": ".46",
+    "threshold": "0.25",
+    "order": "TL TR BR BL",
+    "score_floor": ".002",
+    "variant": "detail",
+    "names": "[\"red_1\", \"red_3\", \"red_4\", \"red_7\", \"blue_1\", \"blue_3\", \"blue_4\", \"blue_7\", \"red_base\", \"red_outpost\", \"blue_base\", \"blue_outpost\"]"
+  },
+  "weights": "7f4cc016d3a2e1275eefdfd0b8aa64ee9d213413cdb3f10b8fb57bd907d87676",
+  "head": "c5dbaf77f3c114c67e1352eb5af322b45a3869035593552e53a7d401182a2c63",
+  "dataset_index_sha256": "39ed51e7154c16b194bec54975ca3b5666606404e0bc4c68889c7db5dd03ebcf",
+  "candidate": "detail640_last_w960_a1",
+  "detector": "runs/detail640/last.pt",
+  "glyph": "runs/glyph_b/glyph.pt",
+  "epoch": 18,
+  "dataset_zip_sha256": "172b8d1a2fde8869f87081cdc61bee789af28438534ddc956be13dc944595e37",
+  "classes": [
+    "red_1",
+    "red_3",
+    "red_4",
+    "red_7",
+    "blue_1",
+    "blue_3",
+    "blue_4",
+    "blue_7",
+    "red_base",
+    "red_outpost",
+    "blue_base",
+    "blue_outpost"
+  ],
+  "parameters_after_folding": 917121
+}
