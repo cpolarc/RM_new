@@ -23,3 +23,12 @@ runs/
 rois*/
 finals/
 RM2027_Armor10K/
+*.blend[0-9]*
+*.blend@
+scenes/renders/
+*.dylib
+*.so
+*.o
+*.a
+build/
+reproduction/
